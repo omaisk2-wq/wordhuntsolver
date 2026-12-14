@@ -45,6 +45,17 @@ export const GUIDES: GuideItem[] = [
     width: 1200,
     height: 700,
   },
+  {
+    href: "/guides/word-hunt-word-list",
+    title: "Word Hunt Word List: Which Words Count and Which Don't",
+    kicker: "Word List",
+    description:
+      "Which words count, which get left out, and what is in the 172,727 word list our solver uses, broken down by length.",
+    image: "/images/word-hunt-word-list.webp",
+    imageAlt: "A 4x4 Word Hunt board with WORDS traced, next to counts of 3, 4 and 5 letter words in the solver's word list",
+    width: 1200,
+    height: 720,
+  },
 ];
 
 export interface ToolItem {
