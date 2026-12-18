@@ -136,16 +136,35 @@ export default function WordHuntSolver() {
     );
   }
 
+  // The word list is about 1.7 MB, so it loads on the visitor's first
+  // interaction instead of during page load. This keeps the first paint fast.
+  const [dictLoading, setDictLoading] = useState(false);
+  const dictPromiseRef = useRef<Promise<void> | null>(null);
+  function ensureDict() {
+    if (!dictPromiseRef.current) {
+      setDictLoading(true);
+      dictPromiseRef.current = fetch("/dictionary.txt")
+        .then((r) => r.text())
+        .then((text) => {
+          const words = text.split("\n").filter((w) => w.length >= MIN_WORD_LEN);
+          trieRef.current = buildTrie(words);
+        })
+        .catch(() => {
+          dictPromiseRef.current = null;
+        })
+        .finally(() => setDictLoading(false));
+    }
+    return dictPromiseRef.current ?? Promise.resolve();
+  }
+
   useEffect(() => {
-    setStatus("loading-dict");
-    fetch("/dictionary.txt")
-      .then((r) => r.text())
-      .then((text) => {
-        const words = text.split("\n").filter((w) => w.length >= MIN_WORD_LEN);
-        trieRef.current = buildTrie(words);
-        setStatus("ready");
-      })
-      .catch(() => setStatus("ready"));
+    const events = ["pointerdown", "keydown", "touchstart", "focusin"];
+    const start = () => {
+      events.forEach((e) => window.removeEventListener(e, start));
+      ensureDict();
+    };
+    events.forEach((e) => window.addEventListener(e, start, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, start));
   }, []);
 
   function resizeGrid(newRows: number, newCols: number) {
@@ -216,7 +235,12 @@ export default function WordHuntSolver() {
   }
 
   function solve() {
-    if (!trieRef.current) return;
+    if (!trieRef.current) {
+      ensureDict().then(() => {
+        if (trieRef.current) solve();
+      });
+      return;
+    }
     setStatus("solving");
     const found = new Map<string, [number, number][]>();
     const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
@@ -364,7 +388,7 @@ export default function WordHuntSolver() {
           </div>
         </div>
         <p className="text-xs text-brand-400 dark:text-brand-300">
-          {status === "loading-dict" ? "Loading dictionary..." : "Arrow keys to move, Enter to solve"}
+          {dictLoading ? "Loading dictionary..." : "Arrow keys to move, Enter to solve"}
         </p>
       </div>
 

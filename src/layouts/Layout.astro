@@ -54,6 +54,7 @@ const allSchema = [...siteWideSchema, ...pageSchema];
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <Seo title={title} description={description} path={path} ogImage={ogImage} ogImageAlt={ogImageAlt} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} schema={allSchema} noindex={noindex} ogType={ogType} />
     <script is:inline>
       // Runs before paint to avoid a flash of the wrong theme.
@@ -95,13 +96,24 @@ const allSchema = [...siteWideSchema, ...pageSchema];
       });
     </script>
 
-    <!-- Google Analytics (GA4). Keep it below the consent code above. -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-3JKZ8ML24M"></script>
+    <!-- Google Analytics (GA4). Keep it below the consent code above.
+         The gtag.js file loads shortly after the page finishes loading, so it
+         doesn't slow the first paint. Events are queued until it arrives. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
       gtag("js", new Date());
       gtag("config", "G-3JKZ8ML24M");
+      (function () {
+        function loadGA() {
+          var s = document.createElement("script");
+          s.async = true;
+          s.src = "https://www.googletagmanager.com/gtag/js?id=G-3JKZ8ML24M";
+          document.head.appendChild(s);
+        }
+        if (document.readyState === "complete") setTimeout(loadGA, 1500);
+        else window.addEventListener("load", function () { setTimeout(loadGA, 1500); });
+      })();
     </script>
 
   </head>
