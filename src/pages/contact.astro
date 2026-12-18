@@ -34,6 +34,10 @@ import Layout from "../layouts/Layout.astro";
         <label class="text-gray-600 dark:text-gray-300 text-sm" for="message">Message <span class="text-error">*</span></label>
         <textarea id="message" name="message" rows="4" required class="mt-1 w-full rounded-lg border border-brand-100 bg-white px-3 py-2 text-brand-900 dark:border-brand-700 dark:bg-brand-900 dark:text-white"></textarea>
       </div>
+      <div class="space-y-3">
+        <label class="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300"><input type="checkbox" required class="mt-1 h-4 w-4 flex-none rounded border-brand-100" name="privacy_agreed" value="yes" /><span>I have read the <a href="/privacy-policy" class="font-semibold text-headline underline-offset-2 hover:underline dark:text-headline-dark">Privacy Policy</a> and agree that my name, email, and message are used only to reply to me.</span></label>
+        <label class="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300"><input type="checkbox" required class="mt-1 h-4 w-4 flex-none rounded border-brand-100" name="delete_info_understood" value="yes" /><span>I understand my message goes to the site's email inbox, and I can ask for it to be deleted at any time.</span></label>
+      </div>
       <button type="submit" id="contact-submit" class="btn-accent">Send Message</button>
       <p id="contact-status" class="text-sm" role="status"></p>
     </form>
